@@ -1,0 +1,68 @@
+# ============================================================================
+# IT Operations SQL Lab - ambiente local 100% open source.
+# Sobe PostgreSQL 16 (imagem oficial alpine) e, opcionalmente, o Adminer
+# (cliente web leve) para inspecionar o banco pelo navegador.
+#
+#   docker compose up -d
+#   docker compose exec -T postgres psql -U postgres -d it_operations
+#   docker compose down -v      # remove tambem o volume de dados
+# ============================================================================
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: itops-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: it_operations
+      # A imagem alpine nao traz o locale pt_BR; usamos UTF8 com locale C,
+      # que e deterministico e evita diferencas entre maquinas.
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Os scripts sao montados (somente leitura) para poder rodar:
+      #   docker compose exec postgres psql -U postgres -d it_operations -f /lab/schema/01_schema.sql
+      - ./schema:/lab/schema:ro
+      - ./data:/lab/data:ro
+      - ./queries:/lab/queries:ro
+      - ./tests:/lab/tests:ro
+      - ./scripts:/lab/scripts:ro
+    command:
+      - postgres
+      # Parametros de laboratorio: log de queries lentas e estatisticas ricas
+      # para os exercicios de EXPLAIN ANALYZE em queries/06_performance.sql.
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - pg_stat_statements.track=all
+      - -c
+      - log_min_duration_statement=500
+      - -c
+      - track_io_timing=on
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d it_operations"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  adminer:
+    image: adminer:4-standalone
+    container_name: itops-adminer
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+      ADMINER_DESIGN: dracula
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:
+    name: itops-pgdata
