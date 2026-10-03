@@ -9,20 +9,6 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: it_operations
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
 
     steps:
     - uses: actions/checkout@v4
@@ -35,9 +21,8 @@ jobs:
     - name: Install dependencies
       run: pip install psycopg[binary]
 
-    - name: Run SQL tests
-      run: |
-        docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U postgres -d it_operations -f /lab/tests/test_schema.sql
+    - name: Subir o banco, carregar o schema e rodar os testes SQL
+      run: bash scripts/load.sh
 
     - name: Run Python validation
       run: python tests/validate.py --offline-only
