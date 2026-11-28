@@ -108,3 +108,10 @@ Lucas Mesquita
 ## Contribuições
 
 Por favor, leia o arquivo CONTRIBUTING.md para detalhes sobre como contribuir para este projeto.
+
+## Últimas atualizações
+
+<!-- UPDATES:START -->
+<!-- UPDATES:END -->
+
+_Esta lista é atualizada automaticamente a cada push na branch principal._
