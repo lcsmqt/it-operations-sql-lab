@@ -108,3 +108,14 @@ Lucas Mesquita
 ## Contribuições
 
 Por favor, leia o arquivo CONTRIBUTING.md para detalhes sobre como contribuir para este projeto.
+
+## Últimas atualizações
+
+<!-- UPDATES:START -->
+- `2026-11-28` — fix: script de atualização do README e branches do workflow
+- `2026-11-28` — docs: README completo e atualização automática das últimas mudanças
+- `2026-10-02` — Sobe o Postgres pelo Docker Compose antes dos testes SQL.
+- `2026-09-18` — Primeiro commit: laboratorio de SQL avancado para operacoes de TI
+<!-- UPDATES:END -->
+
+_Esta lista é atualizada automaticamente a cada push na branch principal._
